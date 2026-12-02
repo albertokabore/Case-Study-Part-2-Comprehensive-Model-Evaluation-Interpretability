@@ -1,0 +1,9 @@
+Assignment step,Status,Evidence or outstanding requirement
+1. Collection,Partial,"Real ratings, IDs, dates; no clicks, orders, rich metadata, or demographics."
+2. Preprocessing,Implemented with limits,"Training-fitted screen, time split, normalisation demonstration, and core/cold-start quantification; no deployed cold-start solution."
+3. Models / metrics,Partial,"CF, deep, hybrid, rating/ranking/diversity metrics and tests; content is a profile proxy; live business metrics absent."
+4. A/B testing,Design + offline exercise,"Assignment, power, and statistical code executed on historical scores; no user-facing experiment."
+5. Qualitative,Primary research designed,"Behavioural summaries executed; surveys, 20-30 interviews, thematic and text sentiment analyses not collected or completed."
+6. Cases / failures,Implemented with proxy limits,"Rule-selected cases and quantified indicators; catastrophic, trust, and financial impacts unverified."
+7. Interpretability,Implemented with gaps,"SHAP, LIME, permutation, feature ablation, PDP, attention, t-SNE, and exposure audit; demographic fairness and user effectiveness unmeasured."
+8. Reporting,Available evidence documented,"Results, uncertainty, limitations, recommendations, and reproduction provided; rubric alignment unverified."

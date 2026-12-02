@@ -1,0 +1,9 @@
+Signal,Status in dataset,Handling in this study
+Explicit ratings (1-5),Available,"Used directly (RMSE/MAE, thumbs-up/down proxy)"
+Timestamps,Available (day granularity),"Temporal split, drift and weekly A/B analysis"
+Purchases,Not available,A rating implies the reviewer engaged with the product; used as an implicit interaction
+Clicks / impressions / clickstream,Not available,CTR cannot be measured; hit-rate of later-rated items used as an engagement proxy
+Prices / revenue,Not available,"Revenue cannot be computed; satisfied-conversion proxy reported per 1,000 users"
+"Product metadata (category, text)",Not available,Content-proxy model uses item attributes derivable from ratings
+User profiles / demographics,Not available,Fairness assessed across behavioural user groups and item popularity tiers
+Survey / interview / open-ended text,Not available,Instruments designed (report appendix); no responses fabricated

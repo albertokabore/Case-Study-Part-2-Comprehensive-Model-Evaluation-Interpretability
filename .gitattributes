@@ -1,0 +1,4 @@
+# Keep evaluated source bytes intact so recorded SHA-256 values survive checkout.
+src/recsys_eval/*.py -text
+*.png binary
+*.docx binary

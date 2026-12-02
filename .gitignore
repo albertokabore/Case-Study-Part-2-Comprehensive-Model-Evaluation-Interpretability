@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- project specific
+data/*.csv
+artifacts/
+reports/results/results_smoke.json
+reports/smoke/
