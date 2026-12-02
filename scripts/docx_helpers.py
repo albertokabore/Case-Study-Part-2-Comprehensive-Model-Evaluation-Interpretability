@@ -8,13 +8,13 @@ from docx import Document
 from docx.enum.section import WD_ORIENT
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.oxml import OxmlElement
+from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
+from lxml import etree
 
 FONT = "Calibri"
-ACCENT = RGBColor(0x1F, 0x4E, 0x79)
-GREY = RGBColor(0x59, 0x59, 0x59)
+BLACK = RGBColor(0x00, 0x00, 0x00)
 
 
 class Report:
@@ -39,13 +39,14 @@ class Report:
         st = self.doc.styles
         normal = st["Normal"]
         normal.font.name, normal.font.size = FONT, Pt(11)
+        normal.font.color.rgb = BLACK
         normal.element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
         normal.paragraph_format.space_after = Pt(6)
         normal.paragraph_format.line_spacing = 1.15
         for lvl, size in ((1, 16), (2, 13), (3, 11.5)):
             h = st[f"Heading {lvl}"]
             h.font.name, h.font.size, h.font.bold = FONT, Pt(size), True
-            h.font.color.rgb = ACCENT
+            h.font.color.rgb = BLACK
             rf = h.element.rPr.find(qn("w:rFonts"))
             if rf is not None:
                 for a in ("w:asciiTheme", "w:hAnsiTheme", "w:eastAsiaTheme", "w:cstheme"):
@@ -72,7 +73,7 @@ class Report:
                 el.text = text
             run._r.append(el)
         run.font.size = Pt(9)
-        run.font.color.rgb = GREY
+        run.font.color.rgb = BLACK
 
     def h(self, text: str, level: int = 1):
         return self.doc.add_heading(text, level=level)
@@ -141,7 +142,7 @@ class Report:
         r.font.size = Pt(9.5)
         r2 = para.add_run(text)
         r2.font.size = Pt(9.5)
-        r2.font.color.rgb = GREY
+        r2.font.color.rgb = BLACK
         para.paragraph_format.space_after = Pt(10)
         if kind == "Table":
             para.paragraph_format.keep_with_next = True
@@ -178,8 +179,8 @@ class Report:
             r = cell.paragraphs[0].add_run(str(c))
             r.bold = True
             r.font.size = Pt(font_size)
-            r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-            _shade(cell, "1F4E79")
+            r.font.color.rgb = BLACK
+            _shade(cell, "E6E6E6")
         _repeat_header(t.rows[0])
         for cell in t.rows[0].cells:  # never strand the header row at the bottom of a page
             for para in cell.paragraphs:
@@ -198,7 +199,7 @@ class Report:
                 r = cells[j].paragraphs[0].add_run(s)
                 r.font.size = Pt(font_size)
                 if k % 2 == 1:
-                    _shade(cells[j], "EAF1F8")
+                    _shade(cells[j], "F2F2F2")
         if col_widths:
             for row in t.rows:
                 for j, w in enumerate(col_widths):
@@ -220,7 +221,7 @@ class Report:
             run._r.append(el)
         r2 = para.add_run("Right-click and choose 'Update Field' (or press F9) to build the table of contents.")
         r2.italic = True
-        r2.font.color.rgb = GREY
+        r2.font.color.rgb = BLACK
         end = OxmlElement("w:fldChar")
         end.set(qn("w:fldCharType"), "end")
         r2._r.addnext(end)
@@ -232,6 +233,24 @@ class Report:
 
     def save(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
+        # Fix explicit and inherited font colors, including headers, footers,
+        # hyperlinks, and table styles. A Word theme must not recolor the text.
+        for part in self.doc.part.package.parts:
+            root = getattr(part, "element", None)
+            generic_xml = root is None and str(part.partname).startswith("/word/") and str(part.partname).endswith(".xml")
+            if generic_xml:
+                root = parse_xml(part.blob)
+            if root is None:
+                continue
+            for run in root.iter(qn("w:r")):
+                color = run.get_or_add_rPr().get_or_add_color()
+                color.set(qn("w:val"), "000000")
+            for color in root.iter(qn("w:color")):
+                color.set(qn("w:val"), "000000")
+                for name in ("w:themeColor", "w:themeTint", "w:themeShade"):
+                    color.attrib.pop(qn(name), None)
+            if generic_xml:
+                part._blob = etree.tostring(root, encoding="UTF-8", xml_declaration=True, standalone=True)
         self.doc.save(str(path))
 
 

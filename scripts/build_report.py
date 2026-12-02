@@ -8,7 +8,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Pt
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import narrative as N
-from docx_helpers import GREY, Report
+from docx_helpers import BLACK, Report
 from report_appendix import add_instruments
 ROOT = Path(__file__).resolve().parents[1]
 RES, FIG = ROOT / 'reports/results', ROOT / 'reports/figures'
@@ -34,14 +34,14 @@ def table(frame, caption, rename=None, widths=None, fmt=None):
 def fig(name, caption, width=6.3): rep.figure(FIG / (name + '.png'), caption, width=width)
 
 for _ in range(3): doc.add_paragraph()
-rep.p('Case Study Part 2',size=14,color=GREY,align=WD_ALIGN_PARAGRAPH.CENTER)
+rep.p('Case Study Part 2',size=14,color=BLACK,align=WD_ALIGN_PARAGRAPH.CENTER)
 rep.p('Comprehensive Model Evaluation and Interpretability',size=23,align=WD_ALIGN_PARAGRAPH.CENTER)
 rep.p('E-commerce Product Recommendation System: Amazon Beauty Ratings',size=14,align=WD_ALIGN_PARAGRAPH.CENTER)
 doc.add_paragraph()
 rep.p(f'**{N.AUTHOR}**',size=16,align=WD_ALIGN_PARAGRAPH.CENTER)
 rep.p(f'**{N.AFFILIATION}**',size=12,align=WD_ALIGN_PARAGRAPH.CENTER)
 rep.p('December 1, 2026',size=11,align=WD_ALIGN_PARAGRAPH.CENTER)
-rep.p('Companion analysis: notebooks/Case_Study_Part2_Evaluation.ipynb',size=9,color=GREY,align=WD_ALIGN_PARAGRAPH.CENTER)
+rep.p('Companion analysis: notebooks/Case_Study_Part2_Evaluation.ipynb',size=9,color=BLACK,align=WD_ALIGN_PARAGRAPH.CENTER)
 rep.page_break()
 rep.h('Abstract')
 rep.p(f"Seven recommendation approaches were evaluated on {R['raw']['rows']:,} Amazon Beauty ratings using chronological holdouts. "
