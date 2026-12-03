@@ -19,6 +19,7 @@ from PIL import Image
 from notebook_layout import figure_names
 from assignment_audit import COLUMNS as AUDIT_COLUMNS, CRITERIA
 import research_design as D
+from narrative import RECOMMENDATIONS
 
 ROOT = Path(__file__).resolve().parents[1]
 results = json.loads((ROOT / "reports/results/results.json").read_text())
@@ -134,11 +135,17 @@ for heading in ('3.4 Cold-start handling', '5.4 Live experiment specification',
                 '6.2 Proposed in-app survey and post-purchase questionnaire',
                 '6.3 Proposed interviews: target n = 24',
                 '6.4 Thematic and sentiment analysis protocol',
-                '6.5 Personas, explicit feedback, and journey mapping', '11. Conclusion'):
+                '6.5 Personas, explicit feedback, and journey mapping',
+                '9.3 Recommendations', '9.4 Stakeholder-specific recommendations', '11. Conclusion'):
     assert heading in report_paragraphs, f'Missing assignment coverage: {heading}'
 assert all(question in text for _, _, question in D.SURVEY_ITEMS)
 assert all(question in text for question in D.POST_PURCHASE_QUESTIONS + D.INTERVIEW_QUESTIONS)
 assert all(metric in text for metric, _, _ in D.BUSINESS_METRICS)
+recommendations_start = report_paragraphs.index('9.3 Recommendations') + 1
+recommendations_end = report_paragraphs.index('9.4 Stakeholder-specific recommendations')
+recommendation_paragraphs = report_paragraphs[recommendations_start:recommendations_end]
+assert recommendation_paragraphs == [f'{index}.\t{recommendation}'
+                                    for index, recommendation in enumerate(RECOMMENDATIONS, 1)]
 assert D.QUALITATIVE_ANALYSIS in text
 assert any(D.QUALITATIVE_ANALYSIS in c.source for c in notebook.cells if c.cell_type == 'markdown')
 criterion_audit = pd.read_csv(ROOT / 'reports/results/assignment_criterion_audit.csv', dtype={'Criterion': str})

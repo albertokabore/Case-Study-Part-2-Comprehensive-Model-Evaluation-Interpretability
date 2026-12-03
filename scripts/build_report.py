@@ -508,7 +508,9 @@ rep.bullets([
     'outcomes. Report disagreements as well as agreement; neither the current star-overlap table nor '
     'SHAP/LIME agreement measures user satisfaction.'
 ])
+rep.h('9.3 Recommendations',2)
 rep.numbered(N.RECOMMENDATIONS)
+rep.h('9.4 Stakeholder-specific recommendations',2)
 table(pd.DataFrame([
     ('Product leadership','Choose one online metric and minimum useful effect; fund live testing and cold-start coverage.'),
     ('Data science / engineering','Repeat time splits; test generator removal, authentic content, and serving latency.'),
