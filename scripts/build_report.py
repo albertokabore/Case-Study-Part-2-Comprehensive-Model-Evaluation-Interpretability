@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from shutil import copyfile
 import pandas as pd
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Pt
@@ -487,4 +488,6 @@ for ref in refs:
     p=doc.add_paragraph(ref); p.paragraph_format.left_indent=Pt(18); p.paragraph_format.first_line_indent=Pt(-18)
     for run in p.runs: run.font.size=Pt(9.5)
 rep.save(ROOT/'reports/Case_Study_Part2_Report.docx')
+copyfile(ROOT/'reports/Case_Study_Part2_Report.docx',
+         ROOT/'reports/Case_Study_Part2_Report_No_Appendices.docx')
 print(f'Rebuilt reviewed report: {rep.fig_n} figures; {rep.tab_n} tables.')

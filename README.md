@@ -11,7 +11,7 @@ research that still requires new data.
 
 | File | Content |
 |---|---|
-| `reports/Case_Study_Part2_Report.docx` | Reviewed report and requirement audit, without appendices |
+| `reports/Case_Study_Part2_Report_No_Appendices.docx` | Report download with no appendices; identical to `Case_Study_Part2_Report.docx` |
 | `notebooks/Case_Study_Part2_Evaluation.ipynb` | Executed analysis and interpretation |
 | `reports/results/results.json` | Numerical results, configuration, and run provenance |
 | `reports/results/assignment_requirement_audit.csv` | Status against each assignment step |
