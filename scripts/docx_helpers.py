@@ -15,13 +15,14 @@ from lxml import etree
 
 FONT = "Calibri"
 BLACK = RGBColor(0x00, 0x00, 0x00)
+REPORT_TITLE = "Case Study Part 2- Comprehensive Model Evaluation & Interpretability"
 
 
 class Report:
     def __init__(self):
         self.doc = Document()
         props = self.doc.core_properties
-        props.title = "Comprehensive Model Evaluation and Interpretability"
+        props.title = REPORT_TITLE
         props.subject = "Amazon Beauty recommendation system evaluation"
         props.author = "Albert Kabore"
         props.last_modified_by = "Albert Kabore"

@@ -3,13 +3,12 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
-from shutil import copyfile
 import pandas as pd
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Pt
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import narrative as N
-from docx_helpers import BLACK, Report
+from docx_helpers import BLACK, REPORT_TITLE, Report
 ROOT = Path(__file__).resolve().parents[1]
 RES, FIG = ROOT / 'reports/results', ROOT / 'reports/figures'
 R = json.loads((RES / 'results.json').read_text())
@@ -34,8 +33,7 @@ def table(frame, caption, rename=None, widths=None, fmt=None):
 def fig(name, caption, width=6.3): rep.figure(FIG / (name + '.png'), caption, width=width)
 
 for _ in range(3): doc.add_paragraph()
-rep.p('Case Study Part 2',size=14,color=BLACK,align=WD_ALIGN_PARAGRAPH.CENTER)
-rep.p('Comprehensive Model Evaluation and Interpretability',size=23,align=WD_ALIGN_PARAGRAPH.CENTER)
+rep.p(REPORT_TITLE,size=23,align=WD_ALIGN_PARAGRAPH.CENTER)
 rep.p('E-commerce Product Recommendation System: Amazon Beauty Ratings',size=14,align=WD_ALIGN_PARAGRAPH.CENTER)
 doc.add_paragraph()
 rep.p(f'**{N.AUTHOR}**',size=16,align=WD_ALIGN_PARAGRAPH.CENTER)
@@ -488,6 +486,4 @@ for ref in refs:
     p=doc.add_paragraph(ref); p.paragraph_format.left_indent=Pt(18); p.paragraph_format.first_line_indent=Pt(-18)
     for run in p.runs: run.font.size=Pt(9.5)
 rep.save(ROOT/'reports/Case_Study_Part2_Report.docx')
-copyfile(ROOT/'reports/Case_Study_Part2_Report.docx',
-         ROOT/'reports/Case_Study_Part2_Report_No_Appendices.docx')
 print(f'Rebuilt reviewed report: {rep.fig_n} figures; {rep.tab_n} tables.')

@@ -106,6 +106,7 @@ for name, checksum in provenance["source_sha256"].items():
     assert hashlib.sha256(source_path.read_bytes()).hexdigest() == checksum, f"Changed source: {name}"
 
 report_path = ROOT / "reports/Case_Study_Part2_Report.docx"
+assert set(report_path.parent.glob("*.docx")) == {report_path}, "Keep only the corrected report"
 doc = Document(report_path)
 text = "\n".join([p.text for p in doc.paragraphs] + [c.text for t in doc.tables for row in t.rows for c in row.cells])
 assert "[figure missing:" not in text
@@ -114,6 +115,10 @@ assert "Requirement audit" in text and "No surveys, interviews" in text
 assert doc.core_properties.author == "Albert Kabore"
 assert not doc.core_properties.comments
 report_paragraphs = [p.text for p in doc.paragraphs]
+expected_title = "Case Study Part 2- Comprehensive Model Evaluation & Interpretability"
+assert doc.core_properties.title == expected_title
+assert expected_title in report_paragraphs[:12], "The cover must use the requested title"
+assert not re.search(r"\bappend(?:ix|ices|ixes)\b", text, re.IGNORECASE), "Appendices must be removed"
 assert not [p.text for p in doc.paragraphs if p.style.name.startswith("Heading")
             and re.search(r"\bobservations\b", p.text, re.IGNORECASE)], "Observations must be notebook-only"
 assert "Albert Kabore" in report_paragraphs[:12]
