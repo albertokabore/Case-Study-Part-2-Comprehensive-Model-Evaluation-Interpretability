@@ -15,6 +15,7 @@ research that still requires new data.
 | `notebooks/Case_Study_Part2_Evaluation.ipynb` | Executed analysis and interpretation |
 | `reports/results/results.json` | Numerical results, configuration, and run provenance |
 | `reports/results/assignment_requirement_audit.csv` | Status against each assignment step |
+| `reports/results/assignment_criterion_audit.csv` | Criterion-level evidence, missing work, and report locations |
 | `reports/results/` and `reports/figures/` | Supporting tables and figures |
 | `src/recsys_eval/` | Data, models, metrics, inference, and experiment-analysis helpers |
 | `tests/` | Metric checks and regression tests for leakage and statistical edge cases |
@@ -33,8 +34,10 @@ GBM is a content proxy, not a true product-content model. Behavioural segments a
 summaries do not establish personas, browsing sessions, or customer satisfaction.
 
 The assignment's live experiment, qualitative fieldwork, true content-based model, online
-business metrics, and demographic fairness assessment remain outstanding. Optional research
-instrument templates remain in `scripts/report_appendix.py`; they are not included in the report.
+business metrics, and demographic fairness assessment remain outstanding. The introduction states
+the research objectives. Unfielded survey questions, a post-purchase questionnaire, a 24-interview
+plan, thematic/sentiment methods, and a proposed journey map are included in report section 6.
+The shared fieldwork design is in `scripts/research_design.py` and also appears in the notebook.
 No responses or outcomes are fabricated. The separate grading rubric was not supplied.
 
 ## Reproduce

@@ -10,11 +10,15 @@ from unittest.mock import patch
 import zipfile
 
 from docx import Document
+from docx.oxml.ns import qn
+from lxml import etree
 import nbformat
 import numpy as np
 import pandas as pd
 from PIL import Image
 from notebook_layout import figure_names
+from assignment_audit import COLUMNS as AUDIT_COLUMNS, CRITERIA
+import research_design as D
 
 ROOT = Path(__file__).resolve().parents[1]
 results = json.loads((ROOT / "reports/results/results.json").read_text())
@@ -29,6 +33,7 @@ intro = next(c for c in notebook.cells if c.cell_type == "markdown" and c.source
 assert "Albert Kabore" in intro.source
 affiliation = "PHD student in AI at the University of the Cumberlands"
 assert affiliation in intro.source
+assert '### Research objectives' in intro.source
 assert notebook.cells[0].source.startswith("**Author: Albert Kabore**")
 assert affiliation in notebook.cells[0].source
 observations = [(i, c) for i, c in enumerate(notebook.cells) if c.metadata.get("observations_step")]
@@ -119,6 +124,28 @@ expected_title = "Case Study Part 2- Comprehensive Model Evaluation & Interpreta
 assert doc.core_properties.title == expected_title
 assert expected_title in report_paragraphs[:12], "The cover must use the requested title"
 assert not re.search(r"\bappend(?:ix|ices|ixes)\b", text, re.IGNORECASE), "Appendices must be removed"
+assert '1. Introduction' in report_paragraphs
+intro_start = report_paragraphs.index('1. Introduction')
+intro_end = report_paragraphs.index('2. Data collection (Step 1)')
+report_intro = '\n'.join(report_paragraphs[intro_start:intro_end])
+assert '1.1 Research objectives' in report_intro
+assert all(objective in report_intro for objective in D.RESEARCH_OBJECTIVES)
+for heading in ('3.4 Cold-start handling', '5.4 Live experiment specification',
+                '6.2 Proposed in-app survey and post-purchase questionnaire',
+                '6.3 Proposed interviews: target n = 24',
+                '6.4 Thematic and sentiment analysis protocol',
+                '6.5 Personas, explicit feedback, and journey mapping', '11. Conclusion'):
+    assert heading in report_paragraphs, f'Missing assignment coverage: {heading}'
+assert all(question in text for _, _, question in D.SURVEY_ITEMS)
+assert all(question in text for question in D.POST_PURCHASE_QUESTIONS + D.INTERVIEW_QUESTIONS)
+assert all(metric in text for metric, _, _ in D.BUSINESS_METRICS)
+assert D.QUALITATIVE_ANALYSIS in text
+assert any(D.QUALITATIVE_ANALYSIS in c.source for c in notebook.cells if c.cell_type == 'markdown')
+criterion_audit = pd.read_csv(ROOT / 'reports/results/assignment_criterion_audit.csv', dtype={'Criterion': str})
+pd.testing.assert_frame_equal(criterion_audit, pd.DataFrame(CRITERIA, columns=AUDIT_COLUMNS))
+assert {criterion.split('.')[0] for criterion in criterion_audit.Criterion} == set('12345678')
+assert criterion_audit.Criterion.is_unique
+assert 'actual participant n=0' in criterion_audit.loc[criterion_audit.Criterion == '5.3', 'Evidence and limit'].item()
 assert not [p.text for p in doc.paragraphs if p.style.name.startswith("Heading")
             and re.search(r"\bobservations\b", p.text, re.IGNORECASE)], "Observations must be notebook-only"
 assert "Albert Kabore" in report_paragraphs[:12]
@@ -132,6 +159,12 @@ with zipfile.ZipFile(report_path) as package:
         if name.endswith(".xml"):
             xml = package.read(name).decode("utf-8").lower()
             assert not any(mark in xml for mark in marks), f"Unexpected document mark in {name}"
+            if name.startswith('word/'):
+                root = etree.fromstring(package.read(name))
+                for color in root.iter(qn('w:color')):
+                    assert color.get(qn('w:val')) == '000000', f'Nonblack text in {name}'
+                    assert not any(color.get(qn('w:' + key))
+                                   for key in ('themeColor', 'themeTint', 'themeShade')), name
 for path in (ROOT / "reports/figures").glob("*.png"):
     with Image.open(path) as picture:
         assert not picture.info.get("Software"), f"Default producer tag in {path.name}"
@@ -140,3 +173,5 @@ print(f"Validated {len(code)} executed code cells, numerical exports, source/dat
       f"{len(doc.tables)} report tables, and {len(doc.inline_shapes)} figures. No conventional document watermark found.")
 print("Author/affiliation, observations only between steps, 300-word final insights in both files, "
       "no observation sections in the report, and Markdown subtitles immediately before code verified.")
+print(f"Introduction, research objectives, unfielded research instruments, business definitions, "
+      f"{len(criterion_audit)} assignment criteria, one appendix-free report, and black text verified.")

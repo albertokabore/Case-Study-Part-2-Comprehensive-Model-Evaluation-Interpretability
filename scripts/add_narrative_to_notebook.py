@@ -19,6 +19,7 @@ import nbformat as nbf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import narrative as N  # noqa: E402
+import research_design as D  # noqa: E402
 from notebook_layout import code_heading  # noqa: E402
 
 NB = Path(__file__).resolve().parents[1] / "notebooks" / "Case_Study_Part2_Evaluation.ipynb"
@@ -70,7 +71,8 @@ title.metadata["author_banner"] = banner
 
 # 1) author + introduction right after the title cell
 intro = cell("## Introduction\n\n" + f"**{N.AUTHOR}**  \n{N.AFFILIATION}  \nDecember 1, 2026\n\n"
-             + "\n\n".join(N.INTRODUCTION))
+             + "\n\n".join(N.INTRODUCTION) + "\n\n### Research objectives\n\n"
+             + numbered(D.RESEARCH_OBJECTIVES))
 out = [cells[0], intro]
 
 # 2) observations for step k go immediately before the heading of section k+1
@@ -80,6 +82,13 @@ for c in cells[1:]:
         m = heading.match(c.source)
         if m and 2 <= int(m.group(1)) <= 8:
             k = int(m.group(1)) - 1
+            if k == 1:
+                out.append(cell("### Completing the collection requirement\n\n" + D.DATA_COLLECTION_PLAN))
+            elif k == 4:
+                out.append(cell("### Proposed live experiment (not conducted)\n\n"
+                                + numbered(D.LIVE_EXPERIMENT_PLAN)))
+            elif k == 5:
+                out.append(cell(D.qualitative_markdown()))
             observations = cell("### Observations\n\n" + bullets(N.OBSERVATIONS[k]))
             observations.metadata["observations_step"] = k
             observations.metadata["observations_word_count"] = sum(len(s.split()) for s in N.OBSERVATIONS[k])
@@ -89,6 +98,13 @@ for c in cells[1:]:
     out.append(c)
 
 # 3) closing sections
+out.append(cell("### Assignment completion audit\n\n"
+                "The eight-step summary is in `reports/results/assignment_requirement_audit.csv`; "
+                "`reports/results/assignment_criterion_audit.csv` checks the individual requirements. "
+                "The study does not complete a live experiment, participant fieldwork, a genuine product-content "
+                "model, online business measurement, demographic fairness, or verified catastrophic-impact "
+                "analysis. Designs and offline proxies are identified separately from completed research. "
+                "The separate Research Project Rubric was not supplied."))
 insights = cell("## Final insights\n\n" + bullets(N.FINAL_INSIGHTS))
 insights.metadata["final_insights_word_count"] = sum(len(s.split()) for s in N.FINAL_INSIGHTS)
 out.append(insights)

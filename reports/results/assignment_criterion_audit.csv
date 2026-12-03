@@ -1,0 +1,49 @@
+Criterion,Requirement,Status,Evidence and limit,Report section
+1.1,"Ratings, purchases, and clicks",Partial,Real ratings; purchase and click logs absent.,2
+1.2,"Product categories, descriptions, and prices",Not completed,No product metadata joined; time-aware collection plan only.,2.1
+1.3,User profiles and temporal information,Partial,Earlier behavioural profiles and dates available; demographics absent.,2; 3
+1.4,Sufficient samples for training and meaningful A/B testing,Partial,"Training executed; 4,336 warm users are below the illustrative 20% lift power target.",3.3; 5.2
+2.1,Explicit and implicit feedback handling,Implemented offline,Stars and recorded-interaction targets; unobserved pairs are not verified dislikes.,3.2
+2.2,Remove bot traffic,Partial,Training-fitted heuristic removes suspected accounts; no verified bot labels.,3.1
+2.3,Normalise ratings,Implemented offline,Training-only scale and centering demonstration; model-specific objectives retained.,3.2
+2.4,Address new users and new products,Partial,Outside-core quantification and offline popularity fallback; no new-item content solution.,3.4
+2.5,Temporal train/validation/test split without leakage,Implemented offline,Training-only core and screen; dates and eligible universe documented.,3.3
+3.1,"Collaborative, hybrid, and deep algorithms",Implemented offline,"Item-kNN, factorisation, hybrid GBM, and attentive neural model evaluated.",4
+3.2,Content-based algorithm,Not completed,Profile GBM is a ratings proxy; genuine product-text model is proposed only.,4
+3.3,RMSE and MAE,Implemented offline,Observed-pair metrics and user-clustered RMSE intervals.,4.1
+3.4,"Precision@K, Recall@K, NDCG, and MAP",Implemented offline,"K=5, 10, 20 exports; main K=10 and positive-only sensitivity.",4.2
+3.5,Diversity and novelty,Implemented offline,"Coverage, co-rating ILD, novelty, long-tail share, and exposure Gini.",4.4
+3.6,"CTR, conversion rate, and revenue",Not measured,"Definitions and rating-overlap proxies only; no impressions, clicks, or orders.",4.5
+3.7,"Paired tests, ANOVA, correction, confidence intervals, and p-values",Implemented offline,"Paired t/Wilcoxon, repeated-measures ANOVA, Friedman, bootstrap, and Holm.",4.1; 4.3
+4.1,Random control/treatment allocation with stratification,Partial,Executed on historical analysis arms; no recommendation delivery.,5.1
+4.2,Primary and secondary outcomes,Implemented design,Historical Hit@10 family and distinct proposed live purchase outcome specified.,5.1; 5.4
+4.3,Sample-size power analysis,Partial,"80% power calculations use validation Hit@10, not a measured purchase baseline.",5.2
+4.4,Live test execution and duration covering temporal patterns,Not completed,Weekly historical summaries; four-week enrollment and equal follow-up are proposed.,5.3; 5.4
+4.5,Chi-square and t-test analysis,Implemented offline,"Proportions, Welch tests, Fisher sensitivity, intervals, and secondary correction.",5.3
+4.6,Causal significance and business impact,Not measured,Historical rating overlap cannot establish causal engagement or revenue lift.,5.3; 9.2
+5.1,In-app Likert survey,Not completed,Questions and sampling protocol specified; no responses collected.,6.2
+5.2,Post-purchase questionnaire,Not completed,Five questions specified; no purchase-linked responses.,6.2
+5.3,20-30 user interviews,Not completed,Target n=24 and guide specified; actual participant n=0.,6.3
+5.4,Clickstream analysis,Not completed,Rating-day summaries are not browsing clickstream records.,6.1; 6.5
+5.5,Explicit thumbs up/down mechanism,Partial,"Later stars mapped to feedback proxies; interface and logging proposed, not deployed.",6.1; 6.5
+5.6,Thematic and open-text sentiment analysis,Not completed,"Analysis protocol only; no transcripts, free text, discovered themes, or sentiment scores.",6.4
+5.7,User personas,Partial,K-means behavioural clusters; goals and needs not validated with participants.,6.1; 6.5
+5.8,User journey and recommendation experience,Partial,Prior-rating lifecycle proxy and proposed shopping-journey map; no journey observations.,6.1; 6.5
+6.1,"Success, failure, and edge-case studies",Implemented offline,Four rule-selected cases with observed or explicitly missing rating outcomes.,7
+6.2,Controversial outcomes,Partial,"High rating dispersion is a disagreement indicator, not verified controversy or harm.",7
+6.3,"User history, model reasoning, and outcomes",Implemented offline,Case histories and top-10 slates exported; score/rank context and SHAP for two cases.,7
+6.4,Failure taxonomy with frequency and impact,Partial,"Coverage, popularity, similarity, drift, one-star, and integrity measures; real catastrophic impact absent.",7
+7.1,SHAP summary and force plots,Implemented offline,"Tree SHAP summary, dependence, and success/failure force plots.",7; 8.1
+7.2,LIME with input perturbations,Implemented offline,Local surrogate and 30-candidate agreement analysis; fidelity and stability unvalidated.,8.1
+7.3,Permutation importance and ablation,Implemented offline,Permutation and feature-group ablations; original retrieval pool remains fixed.,8.2
+7.4,"Attention, t-SNE/UMAP, and partial dependence",Implemented offline,"Attention heatmap, t-SNE embeddings, and direct-averaging PDP; no causal explanation claim.",8.3
+7.5,Demographic bias and fairness,Not measured,No protected-group labels; behavioural disparities cannot replace demographic assessment.,8.4
+7.6,Popularity bias and filter-bubble effects,Partial,Exposure and history similarity measured once; no repeated-cycle filter-bubble effect.,7; 8.4
+8.1,Quantitative metrics aligned with user satisfaction,Partial,Rating-overlap satisfaction proxy only; participant-level triangulation proposed.,6; 9.2
+8.2,Reliability of tests and A/B results,Documented,"Dependence, A/A calibration, multiplicity, fixed models, and noncausal arm exercise discussed.",4.3; 5.3
+8.3,Critical failure risks and actionable interpretation,Documented,"Measured failures, explanation limits, fresh-holdout actions, and unresolved risks.",7; 9.2
+8.4,Explanation effectiveness and user trust,Not measured,SHAP/LIME agreement is not trust; participant comprehension study proposed.,8.1; 9.2
+8.5,Accuracy/diversity/interpretability trade-offs,Documented,"Ranking, coverage, Gini, and explanation complexity compared.",9.1; 9.2
+8.6,Revenue lift and engagement impact,Not measured,No online outcomes or monetary benefit estimated.,4.5; 9.2
+8.7,Stakeholder-specific recommendations,Documented,"Actions for product, data science, UX, marketplace, and governance.",9.2
+8.8,Research Project Rubric alignment,Unverified,Rubric not supplied; audit covers the assignment text only.,10

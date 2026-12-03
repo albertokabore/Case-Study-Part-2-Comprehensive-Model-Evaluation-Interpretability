@@ -8,6 +8,8 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Pt
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import narrative as N
+import research_design as D
+from assignment_audit import COLUMNS as AUDIT_COLUMNS, CRITERIA
 from docx_helpers import BLACK, REPORT_TITLE, Report
 ROOT = Path(__file__).resolve().parents[1]
 RES, FIG = ROOT / 'reports/results', ROOT / 'reports/figures'
@@ -52,13 +54,19 @@ rep.p(f"Seven recommenders were compared on {R['raw']['rows']:,} Amazon Beauty r
       'uses existing ratings; no lists were delivered to users. Purchases, interface satisfaction, demographic '
       'fairness, and revenue effects need evidence beyond this file.')
 rep.h('Contents')
-rep.numbered(['Research scope','Data collection','Preprocessing and evaluation protocol','Models and quantitative results',
+rep.numbered(['Introduction','Data collection','Preprocessing and evaluation protocol','Models and quantitative results',
               'A/B framework and historical exercise','User feedback and qualitative research design','Cases and failures',
               'Interpretability and fairness','Interpretation and recommendations','Limitations and requirement audit',
               'Conclusion','References'])
 rep.page_break()
-rep.h('1. Research scope')
+rep.h('1. Introduction')
 for p in N.INTRODUCTION: rep.p(p)
+rep.h('1.1 Research objectives',2)
+rep.numbered(D.RESEARCH_OBJECTIVES)
+rep.p('The assignment combines an offline benchmark with live experimentation and participant research. '
+      'This submission completes the analyses supported by the local ratings file and provides designs for '
+      'the remaining work. Section 10 identifies the outstanding empirical requirements; a proposed method '
+      'is not evidence that a study was conducted.')
 rep.h('2. Data collection (Step 1)')
 rep.p('The source is the assignment-linked Kaggle dataset, skillsmuggler/amazon-ratings, file ratings_Beauty.csv. '
       'Its fields are UserId, ProductId, Rating, and Timestamp. McAuley\'s archive distinguishes ratings-only files '
@@ -80,6 +88,8 @@ table(availability,'Availability of requested signals.',widths=[1.8,1.5,3.2])
 rep.p('Most ratings sit near the top of the scale, while many reviewers appear only once. A model must learn '
       'from this uneven record. The file captures expressed opinions; it gives no impression, click, or order '
       'against which to judge a shopping decision.')
+rep.h('2.1 Completing the collection requirement',2)
+rep.p(D.DATA_COLLECTION_PLAN)
 rep.h('3. Preprocessing and evaluation protocol (Step 2)')
 rep.h('3.1 Cleaning and account screening',2)
 rep.p(f"Validation found {C['invalid_rating_or_ts']} invalid rating/timestamp rows and {C['duplicate_user_item']} repeated user-product pairs. "
@@ -117,6 +127,18 @@ rep.p('An entity outside the core may be new, or it may have appeared earlier wi
       'filtering. The cold-start counts combine both situations. Their denominator is recorded ratings, so '
       'they cannot describe the share of site visitors who are new. Calendar cutoffs would need to be fixed '
       'before a prospective test. Daily timestamps also leave the order of actions within a day unresolved.')
+rep.h('3.4 Cold-start handling',2)
+cold=fm['cold_start_user']
+rep.p(f"A separate popularity fallback recovers at least one later-rated item for "
+      f"{pct(cold['popularity_fallback_hit@10'],2)} of {cold['n_cold_users']:,} users outside the fixed training core. "
+      'It uses a common top-10 list and is evaluated separately from the warm-user ranking tables. Some of '
+      'these reviewers have earlier ratings despite being outside the core, so this is not a pure unseen-user '
+      'benchmark. The fallback does not solve the missing-item problem: products outside the catalogue cannot '
+      'be retrieved by these models.')
+rep.p('For deployment, start users without usable history with eligible popular items and voluntary preference '
+      'questions. Use genuine product content to retrieve new items, then evaluate users and items with zero '
+      'history separately from those removed by filtering. These extensions remain unimplemented; their '
+      'performance is not established by the warm benchmark.')
 rep.h('4. Models and quantitative results (Step 3)')
 table(pd.DataFrame([
     ('Popularity','Interaction counts; non-personalised ranking.'),
@@ -132,6 +154,11 @@ rep.p('Base models score the full core catalogue. GBMs rerank the union of top-5
       'The hybrid uses a pointwise classification loss rather than a pairwise or listwise loss. Unobserved '
       'candidates receive zero training labels, an exposure-sensitive assumption. GBM early stopping uses a '
       'seeded row holdout within validation, not a separate temporal tuning period.')
+rep.p('A true content-based arm remains missing. One proposed implementation represents product descriptions '
+      'and categories with TF-IDF, forms a user profile from earlier positively rated items, and ranks by cosine '
+      'similarity. Its vocabulary and user profiles must be fitted before the relevant cutoff, with product '
+      'metadata limited to versions available at prediction time. No text features or content-model results '
+      'are invented for the current file.')
 rep.h('4.1 Rating error',2)
 table(acc[['model','RMSE','RMSE_ci_low','RMSE_ci_high','MAE']],'Interaction-weighted rating accuracy; RMSE intervals resample whole users.',
       rename={'model':'Model','RMSE_ci_low':'95% CI low','RMSE_ci_high':'95% CI high'})
@@ -202,6 +229,9 @@ table(biz[['model','engagement_proxy_hit@10','satisfied_conversion_proxy','negat
 rep.p('Some CSV fields retain engagement and conversion proxy names. Their values count overlaps with later '
       'ratings. Actual CTR would require impressions and clicks, and purchase conversion would require orders '
       'and an eligible denominator. Transaction values are also absent, leaving revenue lift unmeasured.')
+table(pd.DataFrame(D.BUSINESS_METRICS,columns=['Business metric','Definition','Required evidence and analysis']),
+      'Definitions for the proposed live study. None of these business outcomes is observed in this file.',
+      widths=[1.3,2.6,2.6])
 rep.h('5. A/B framework and historical exercise (Step 4)')
 rep.h('5.1 What was executed',2)
 rep.p('Users with warm test ratings are partitioned into popularity and hybrid analysis arms with seed 42 and '
@@ -228,6 +258,12 @@ rep.p(f"At the available sample size, the planning MDE is {100*d['mde_abs']:.2f}
       'users as if they were stable new-user accrual; this is not a deployment schedule. A live purchase experiment '
       'requires a purchase baseline and a fixed follow-up horizon. Longer observation can alter the event rate '
       'and is not interchangeable with enrolling more users.')
+target20=next(row for row in R['power']['table'] if row['relative_lift']==.2)
+rep.p(f"For a 20% relative improvement in the illustrative Hit@10 target, the calculation requires "
+      f"{target20['required_users_per_arm']:,} users per arm. The exercise has only "
+      f"{d['srm']['n_control']:,} and {d['srm']['n_treatment']:,}. This sample cannot provide the planned 80% "
+      'power for that target under the stated approximation; a significant result for a larger observed '
+      'difference does not establish sensitivity to smaller effects.')
 rep.h('5.3 Results and reliability',2)
 abrows=[('Primary','Any overlap',prim['rate_control'],prim['rate_treatment'],prim['abs_diff'],prim['diff_ci_low'],prim['diff_ci_high'],prim['p_chi2'])]
 for label,results in [('Secondary',AB['secondary']),('Guardrail',AB['guardrails'])]:
@@ -259,16 +295,12 @@ table(pd.DataFrame(R['ab_hte'])[['activity_tercile','n_control','n_treatment','r
       rename={'activity_tercile':'Activity','n_control':'Control n','n_treatment':'Hybrid n','rate_control':'Control rate',
               'rate_treatment':'Hybrid rate','abs_diff':'Difference','p_holm':'p (Holm)'},fmt={'p (Holm)':fp})
 rep.h('5.4 Live experiment specification',2)
-rep.p('Enrol users before outcomes and persist assignment across sessions. Predefine one primary outcome, '
-      'such as purchase within a fixed follow-up period, and calculate power from its actual baseline and minimum '
-      'useful effect. Log eligibility, assignment, impressions, clicks, orders, returns, and dates. Analyse all '
-      'enrolled users by assigned arm, including those who never return. Cover complete weekly cycles and '
-      'outcome maturation, use a fixed horizon or valid sequential method, and set guardrail thresholds before '
-      'launch. Use a stratification-adjusted analysis with confidence intervals for a rollout decision.')
+rep.numbered(D.LIVE_EXPERIMENT_PLAN)
 rep.h('6. User feedback and qualitative research design (Step 5)')
 rep.p('No surveys, interviews, or open-text responses were collected. The available feedback comes from star '
       'ratings and their timing. Those records allow a behavioral analysis of product opinions; questions '
       'about trust, explanations, and the shopping interface need participants who have used the system.')
+rep.h('6.1 Observed rating feedback and behavioural segments',2)
 feedback=pd.DataFrame(R['explicit_feedback']['by_model'])
 table(feedback[['model','rated_recommendations','thumbs_up_share','neutral_share','thumbs_down_share','mean_stars']],
       'Star distributions for recommended products with observed later ratings.',
@@ -295,6 +327,22 @@ fig('05_user_journey','Ranking by pre-test rating-count stage; a cross-sectional
 rep.p('The chart places reviewers in groups by prior rating count. It does not follow a person from discovery '
       'through checkout and delivery. Connecting those stages would require exposure and order logs, followed '
       'by interviews about where recommendations helped or confused the shopper. No journey themes were collected here.')
+rep.h('6.2 Proposed in-app survey and post-purchase questionnaire',2)
+rep.p(D.SURVEY_PROTOCOL)
+table(pd.DataFrame(D.SURVEY_ITEMS,columns=['Item','Construct','Proposed question']),
+      'Unfielded in-app survey. Q1-Q6 use the stated Likert scale; Q7 is open-ended.',widths=[.5,1.1,4.9])
+rep.p('Invite consenting customers to a separate questionnaire 14 days after confirmed delivery. '
+      'This timing is a design choice; the local dataset has no order or delivery events.')
+rep.numbered(D.POST_PURCHASE_QUESTIONS)
+rep.h('6.3 Proposed interviews: target n = 24',2)
+rep.p(D.INTERVIEW_RECRUITMENT)
+rep.numbered(D.INTERVIEW_QUESTIONS)
+rep.h('6.4 Thematic and sentiment analysis protocol',2)
+rep.p(D.QUALITATIVE_ANALYSIS)
+rep.h('6.5 Personas, explicit feedback, and journey mapping',2)
+rep.p(D.PERSONA_AND_FEEDBACK_PLAN)
+table(pd.DataFrame(D.JOURNEY_PLAN,columns=['Journey stage','Events and interview prompt','Question to investigate']),
+      'Proposed shopping-journey research map. These stages are not observed findings.',widths=[1,2.9,2.6])
 rep.h('7. Cases and failures (Step 6)')
 rep.p('Cases use explicit selection rules rather than representative sampling. Users are hashed and products '
       'identified by public ASIN. A hybrid score is an uncalibrated classifier output for the candidate pool, '
@@ -349,6 +397,7 @@ table(pd.DataFrame([
     ('History narrowness',f"Hybrid similarity {bub[HYB]:.3f}; observed next items {bub['actual_next_items_similarity_to_history']:.3f}",'Snapshot similarity, not a longitudinal filter bubble.'),
     ('Temporal drift',f"Popularity Spearman {fm['temporal_drift']['spearman_item_pop_train_vs_test']:.3f}",'Distribution shift, not an error frequency.'),
     ('One-star overlap',pct(cat[HYB],2)+' of evaluated hybrid users','Adverse-rating proxy; trust and money costs unknown.'),
+    ('Catastrophic harm','Not measured','No incident, safety, or financial-loss records; frequency and impact cannot be estimated.'),
     ('No-model overlap',pct(cat['share_users_missed_by_every_model'])+' of warm users','No top-10 overlap from any compared model.'),
     ('List/score integrity',f'{errors} detected violations','All-user lists; raw-score checks sampled on 500 users.')
 ],columns=['Failure or risk','Observed measure','Interpretation']),'Failure taxonomy; measures use distinct denominators.',widths=[1.4,2.1,3])
@@ -356,6 +405,11 @@ rep.p('Outside-core coverage is the clearest operational gap. Concentration and 
       'but their trust, revenue, and long-term impact are unmeasured. One-star overlap is not a verified '
       'catastrophic failure. Integrity checks do not test latency, outages, stock, or prohibited products. '
       'Rating-range checks follow clipping and cannot establish that raw predictions were in range.')
+rep.p('A production incident record should identify the model version, event time, affected users, failure '
+      'category, severity, and recovery action. Use eligible users, impressions, or requests as the stated '
+      'denominator for each rate; record measured returns, complaints, losses, and downtime where available. '
+      'These records are required to quantify operational and catastrophic impact. No zero-incidence claim '
+      'can be drawn from their absence here.')
 rep.h('8. Interpretability and fairness (Step 7)')
 rep.h('8.1 SHAP and LIME',2)
 fig('07_shap_summary','SHAP contributions for hybrid candidates, in model log-odds.',5.8)
@@ -374,6 +428,10 @@ rep.p(f"LIME perturbs inputs to fit a local surrogate (Ribeiro et al., 2016). Ac
       f"{ag['mean_spearman']:.3f}. SHAP explains raw log-odds; LIME approximates class probabilities. Independent "
       'perturbations can create implausible rank/score combinations. Agreement does not establish fidelity, '
       'repeated-seed stability, or user trust.')
+rep.p('The local explanation shown for Case A includes a different response scale from its SHAP force plot. '
+      'Compare the influential features and their directions with that distinction in mind. Before presenting '
+      'either explanation to shoppers, test local approximation error on plausible held-out perturbations '
+      'and repeat the analysis with multiple seeds; neither check has been completed here.')
 rep.h('8.2 Permutation and ablation',2)
 fig('07_permutation_importance','Average-precision loss after feature permutation, five repeats.',5.5)
 rep.p('Permutation importance uses a positive-enriched test-candidate subset. Average precision depends on that '
@@ -421,6 +479,11 @@ fig('07_exposure_fairness','Recommendation exposure by prior-popularity decile a
 rep.p('The rated-item reference carries its own unknown exposure history. It offers a comparison for catalog '
       'concentration, not a neutral measure of demand. Seller fairness also needs provider identities, item '
       'availability, and a stated exposure objective; popularity deciles supply none of those by themselves.')
+rep.p('A demographic audit needs appropriately collected group labels and a stated fairness objective. '
+      'Evaluate eligibility, error or relevance, and exposure by group, reporting sample sizes, uncertainty, '
+      'and intersectional results where supported. Compare within relevant activity levels and avoid '
+      'conclusions from sparse groups. This would complement the behavioural audit; no demographic parity '
+      'or equal-performance result is claimed.')
 rep.h('9. Interpretation and recommendations (Step 8)')
 rep.h('9.1 Final insights',2)
 for p in N.FINAL_INSIGHTS: rep.p(p)
@@ -436,6 +499,15 @@ rep.p(f"The hybrid improves logged-interaction NDCG@10 from {r10.loc[KNN,'ndcg']
 rep.p('Explanations create testable product ideas. Proposed wording should refer to recorded ratings or similar '
       'reviewer histories; the data does not support claims that customers bought a product. A user study '
       'should compare comprehension, task performance, calibrated trust, and feedback use with and without explanations.')
+rep.bullets([
+    'Deep rank and score lead the SHAP summary, while the fixed-pool ablation leaves their generator active. '
+    'Test generator removal with rebuilt retrieval before making a cost-saving decision.',
+    'Item recency and recent popularity appear among the larger SHAP contributions. Check their behaviour '
+    'across later time windows before using them to set refresh or retraining schedules.',
+    'Combine future survey relevance and explanation-comprehension answers with each respondent\'s ranking '
+    'outcomes. Report disagreements as well as agreement; neither the current star-overlap table nor '
+    'SHAP/LIME agreement measures user satisfaction.'
+])
 rep.numbered(N.RECOMMENDATIONS)
 table(pd.DataFrame([
     ('Product leadership','Choose one online metric and minimum useful effect; fund live testing and cold-start coverage.'),
@@ -448,6 +520,11 @@ rep.p('No monetary benefit is estimated. A future business analysis should compa
       'user across arms, account for returns and margin, and subtract incremental costs. Offline rating-overlap '
       'differences cannot be treated as incremental conversions.')
 rep.h('10. Limitations and requirement audit')
+rep.p('This submission is not a completed end-to-end execution of every assignment requirement. '
+      'The missing empirical components are live A/B testing, collected survey and interview feedback, '
+      'thematic and text sentiment findings, clickstream journeys, a true product-content recommender, '
+      'business outcomes, demographic fairness, and verified operational or catastrophic impact. '
+      'The plans in the main sections describe how to collect that evidence without substituting for it.')
 rep.bullets([
     'The dataset ends in 2014. One product domain, one time split, and one seed limit generalisation; current shopping behaviour is not established.',
     'Core filtering excludes most ratings. Existing low-activity entities and genuinely new entities are combined in outside-core counts.',
@@ -458,20 +535,27 @@ rep.bullets([
 ])
 audit=pd.DataFrame([
     ('1. Collection','Partial','Real ratings, IDs, dates; no clicks, orders, rich metadata, or demographics.'),
-    ('2. Preprocessing','Implemented with limits','Training-fitted screen, time split, normalisation demonstration, and core/cold-start quantification; no deployed cold-start solution.'),
+    ('2. Preprocessing','Implemented with limits','Training-fitted screen, time split, normalisation demonstration, core/cold-start quantification, and offline popularity fallback; no deployed cold-start solution.'),
     ('3. Models / metrics','Partial','CF, deep, hybrid, rating/ranking/diversity metrics and tests; content is a profile proxy; live business metrics absent.'),
     ('4. A/B testing','Design + offline exercise','Assignment, power, and statistical code executed on historical scores; no user-facing experiment.'),
-    ('5. Qualitative','Primary research designed','Behavioural summaries executed; surveys, 20-30 interviews, thematic and text sentiment analyses not collected or completed.'),
+    ('5. Qualitative','Primary research designed','Section 6 gives Likert and post-purchase questions, a 24-interview plan, thematic/sentiment methods, thumbs logging, and a journey map. Fieldwork and its findings remain absent.'),
     ('6. Cases / failures','Implemented with proxy limits','Rule-selected cases and quantified indicators; catastrophic, trust, and financial impacts unverified.'),
     ('7. Interpretability','Implemented with gaps','SHAP, LIME, permutation, feature ablation, PDP, attention, t-SNE, and exposure audit; demographic fairness and user effectiveness unmeasured.'),
     ('8. Reporting','Available evidence documented','Results, uncertainty, limitations, recommendations, and reproduction provided; rubric alignment unverified.')
 ],columns=['Assignment step','Status','Evidence or outstanding requirement'])
 table(audit,'Requirement audit. A plan is not counted as completed empirical research.',widths=[1.1,1.6,3.8])
 audit.to_csv(RES/'assignment_requirement_audit.csv',index=False)
+detailed_audit=pd.DataFrame(CRITERIA,columns=AUDIT_COLUMNS)
+detailed_audit.to_csv(RES/'assignment_criterion_audit.csv',index=False)
+rep.p(f'A criterion-level audit covers {len(detailed_audit)} requirements from the supplied instructions in '
+      'reports/results/assignment_criterion_audit.csv. Each entry names the report section and distinguishes '
+      'executed offline work, partial evidence, proposed methods, and missing measurements. No complete '
+      'rubric score or end-to-end compliance claim is made.')
 rep.h('11. Conclusion')
 for p in N.CONCLUSION: rep.p(p)
 rep.h('References')
 refs=[
+    'Braun, V., & Clarke, V. (2006). Using thematic analysis in psychology. Qualitative Research in Psychology, 3(2), 77-101. https://doi.org/10.1191/1478088706qp063oa',
     'Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics, 6(2), 65-70.',
     'Järvelin, K., & Kekäläinen, J. (2002). Cumulated gain-based evaluation of IR techniques. ACM Transactions on Information Systems, 20(4), 422-446. https://doi.org/10.1145/582415.582418',
     'Jain, S., & Wallace, B. C. (2019). Attention is not explanation. NAACL-HLT, 3543-3556. https://aclanthology.org/N19-1357/',
