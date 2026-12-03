@@ -20,20 +20,23 @@ PRIM = R['ab_results']['primary_hit@10']
 GUARD = R['ab_results']['guardrails']
 ACC = {r['model']: r for r in R['accuracy']}
 ABL = {r['removed_group']: r for r in R['ablation']['rows']}
+BEYOND = {r['model']: r for r in R['beyond_accuracy']}
 KNN_DL_P = next(p['p_holm'] for p in R['all_pairs'] if {p['model_a'], p['model_b']} == {KNN, DL})
 FRIENDLY = {POP: 'popularity baseline', KNN: 'item-kNN', DL: 'attention model', HYB: 'hybrid'}
 
 INTRODUCTION = [
-    'A recommendation system can predict ratings reasonably well while missing the products a customer later chooses. '
-    'It can also improve ranking by concentrating attention on a small part of the catalogue. This study examines '
-    'those tensions using the Amazon Beauty ratings dataset specified in the assignment.',
-    'Seven approaches are compared: popularity, a regularised bias baseline, item-based collaborative filtering, '
-    'matrix factorisation, a profile-based gradient-boosted regressor, an attention model, and a hybrid ranker. '
-    'The evaluation combines temporal holdouts, statistical comparisons, catalogue exposure, case studies, and model explanations.',
-    'The file contains reviewer IDs, product IDs, star ratings, and dates. It has no verified purchases, impressions, '
-    'product descriptions, demographic attributes, or research-participant responses. Those omissions limit the conclusions. '
-    'Historical arm comparisons are an exercise in experiment analysis; behavioural segments are descriptive; '
-    'the qualitative instruments remain a research plan. The requirement audit identifies work that still needs new evidence.'
+    'Two questions drive this evaluation: how accurately can a model predict a recorded star rating, and which '
+    'model puts the products a reviewer later rates near the top of a recommendation list? The Amazon Beauty '
+    'data allows both questions to be tested. It also exposes a practical problem: most reviewers have too '
+    'little history for the personalized models evaluated here.',
+    'The comparison covers popularity, a regularized bias baseline, item kNN, matrix factorization, a profile '
+    'regressor, an attention model, and a hybrid ranker. Models are judged on chronological holdouts using '
+    'rating error, ranking quality, and catalog exposure. Case studies and explanations examine what those '
+    'aggregate scores leave unclear.',
+    'Reviewer IDs, product IDs, stars, and dates are the entire observed record. Purchases, impressions, '
+    'product descriptions, demographics, and participant responses are absent. Business outcomes and interface '
+    'satisfaction therefore remain open questions. The historical arm comparison tests an analysis workflow; '
+    'the requirement audit separates completed work from research that still needs new evidence.'
 ]
 
 OBSERVATIONS = {
@@ -82,31 +85,31 @@ OBSERVATIONS = {
 }
 
 FINAL_INSIGHTS = [
-    f"The hybrid provides the strongest observed ranking performance within the evaluated warm cohort, reaching NDCG@10 of {_rank(HYB):.4f} against {_rank(POP):.4f} for popularity. This advantage concerns recovery of recorded ratings. It does not establish that users would prefer its recommendations or buy the products that appear in its lists.",
-    f"Coverage limits the reach of that finding. Only {pct(S['test_share_fully_warm_rows'])} of test interactions belong to the fixed training universe. The excluded population combines genuinely new entities with existing ones removed by activity thresholds. Generalizing results to that population would require additional models, appropriate product information, and direct evaluation of cold start behavior.",
-    'Rating prediction and retrieval lead to different model choices. The bias baseline attains the lowest RMSE, yet has weak ranking quality. This disagreement shows why an operational decision needs a clearly defined target. Exposure concentration adds a consideration: a higher NDCG does not automatically mean broader catalog visibility.',
-    'The historical arm exercise demonstrates the analysis workflow without estimating causal treatment effects. Users never received these lists, so differences in rating overlap do not measure behavioral change caused by a model. Increased negative overlap is an exploratory warning. Business decisions require an actual randomized experiment with prespecified outcomes, sufficient power, and guardrails.',
-    "Interpretability makes model behavior inspectable, but it does not validate user trust. SHAP and LIME agree partly, while correlated inputs limit their interpretation. The feature ablation retains the deep generator's candidates, so its results do not justify removing that component. Attention weights and embedding plots provide descriptive evidence rather than proof of causal reasoning.",
-    'The evidence supports continued testing of the hybrid with attention to coverage, exposure, and negative feedback. It cannot replace uncollected surveys and interviews or resolve demographic fairness. Rolling temporal evaluations, repeated training seeds, and purchase outcomes would test whether these observations persist and matter beyond this dataset.'
+    f"The hybrid led the ranking comparison on the warm test cohort: NDCG@10 reached {_rank(HYB):.4f}, against {_rank(POP):.4f} for popularity. The bias baseline, which predicts star values, had the lowest RMSE among evaluated models. A shortlist recommender therefore needs a ranking objective; low star prediction error alone would have selected a different system. Paired tests and user bootstrap intervals quantify uncertainty for this specific model comparison.",
+    f"Coverage is the larger obstacle. Just {pct(S['test_share_fully_warm_rows'])} of test ratings involve both a user and a product retained in the training core. Some excluded entities are genuinely new; others were filtered out because their earlier activity was sparse. Results from the retained group offer little evidence about how the system would serve the rest.",
+    f"Higher ranking quality also comes with narrower catalog exposure. The hybrid covers {pct(BEYOND[HYB]['catalog_coverage'])} of eligible products, compared with {pct(BEYOND[KNN]['catalog_coverage'])} for kNN. Its exposure Gini is higher. Together with the rise in negative rating overlap across the historical arms, these findings give a reason to track discovery and adverse outcomes alongside the primary metric.",
+    'No recommendation lists were delivered during the arm comparison. The large gap in rating overlap measures predictive agreement with existing records, leaving causal engagement and revenue effects unresolved. An online trial needs an outcome baseline drawn from actual exposures and orders, a fixed observation period, and enough users to detect a useful change.',
+    f"Explanations make the scores easier to inspect. SHAP and LIME shared {pct(R['shap_lime_agreement']['mean_top5_overlap'],0)} of their leading features on average across 30 positive candidates; no user study tested whether those explanations were understood. Removing deep score features left candidates from the deep model in the pool, so the ablation leaves that generator's value unresolved. Descriptive product metadata, separate explanation tests, and feedback from study participants are needed to judge whether the model's apparent strengths translate into useful recommendations."
 ]
 assert all(sum(len(s.split()) for s in items) == 100 for items in OBSERVATIONS.values())
 assert sum(len(s.split()) for s in FINAL_INSIGHTS) == 300
 
 RECOMMENDATIONS = [
-    'Evaluate the hybrid in a live, user-randomised experiment with eligibility fixed at enrolment, persistent assignment, exposure logging, and an intention-to-treat analysis.',
-    'Recalculate power for a single chosen online primary metric using its actual baseline. Observe each enrolled user for the same prespecified period and cover complete weekly cycles.',
-    'Test a complete pipeline without the deep generator, regenerating candidate pools and source counts. Use a prespecified non-inferiority margin before claiming a cheaper model preserves quality.',
-    'Obtain authentic product metadata and evaluate a true content-based model, including users and products excluded by the current core filter.',
-    'Compare exposure-aware reranking against the accepted hybrid on relevance, diversity, long-tail exposure, and negative-rating overlap.',
-    'Collect the planned survey and 24 interviews. Include low-activity users outside the evaluated cohort so research does not reproduce the same selection bias.',
-    'Repeat the evaluation across rolling time windows and training seeds. Add tests of explanation fidelity and model calibration before showing individual prediction scores to users.'
+    'Run a live trial with user assignment fixed at enrollment. Choose one purchase outcome and keep all assigned users in the analysis, including those who never return.',
+    'Size that trial from its own baseline and a minimum useful effect. Give users the same follow-up period and cover complete weekly cycles.',
+    'Before removing the deep generator, rebuild candidate pools and source counts without it. Test the resulting pipeline against a chosen non-inferiority margin on fresh data.',
+    'Add real product descriptions and category data, then evaluate content-based recommendations for users and items excluded by the current core filter.',
+    'Try reranking that accounts for exposure. Report its effect on relevance, diversity, visibility for less popular products, and negative rating overlap.',
+    'Carry out the planned survey and 24 interviews. Recruit some users outside the training core so the research includes people the current evaluation misses.',
+    'Repeat the comparisons across time windows and training seeds. Check score calibration and explanation fidelity, then test comprehension with people who have used the system.'
 ]
 
 CONCLUSION = [
-    f"The hybrid achieved NDCG@10 of {_rank(HYB):.4f}, compared with {_rank(POP):.4f} for popularity, on the warm test cohort. "
-    'The accompanying comparisons quantify evidence for differences under this temporal protocol. Rating accuracy, '
-    'catalogue exposure, and negative-rating overlap add qualifications that ranking scores alone would miss.',
-    'The evidence supports further evaluation of the hybrid rather than a deployment claim. The study does not establish '
-    'causal business lift, measured explanation effectiveness, or demographic fairness. Completing the assignment in full '
-    'requires a live experiment, genuine product content, and collected qualitative evidence.'
+    'Under this temporal split, the hybrid recovered later-rated products more successfully than the popularity '
+    'baseline. That finding warrants a live experiment, with coverage and exposure treated as part of model '
+    'quality. The gap between rating prediction and ranking also matters: selecting solely on RMSE would have '
+    'favored a different system.',
+    'Further progress depends on evidence this file cannot provide. Purchase and exposure logs are needed for '
+    'business impact; interviews and surveys for user experience; demographic data for protected-group fairness. '
+    'A deployment decision should wait for those measurements and for evaluation across additional time windows.'
 ]

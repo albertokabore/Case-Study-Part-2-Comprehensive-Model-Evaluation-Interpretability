@@ -655,9 +655,9 @@ md(r"""
 ## 5. Behavioural feedback and qualitative research design
 
 No survey, interview or free-text data exists in the dataset, and none is invented here. The
-report appendix contains the instruments to run (in-app Likert survey, post-purchase
-questionnaire, a semi-structured interview guide for n = 24 participants sampled from the
-personas below, a thematic-analysis codebook and a sentiment-analysis plan).
+research instrument templates are retained in `scripts/report_appendix.py`: an in-app survey,
+post-purchase questionnaire, interview guide, thematic-analysis prompts, and sentiment plan.
+They are proposals; no participant responses have been collected.
 
 What the data *does* support:
 1. **Explicit-feedback mechanism (thumbs up/down)**: the user's later star rating of a recommended item, mapped to 👍 (4-5), neutral (3), 👎 (1-2).

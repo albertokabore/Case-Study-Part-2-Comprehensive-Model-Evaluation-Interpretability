@@ -11,7 +11,7 @@ research that still requires new data.
 
 | File | Content |
 |---|---|
-| `reports/Case_Study_Part2_Report.docx` | Reviewed report, research instruments, and requirement audit |
+| `reports/Case_Study_Part2_Report.docx` | Reviewed report and requirement audit, without appendices |
 | `notebooks/Case_Study_Part2_Evaluation.ipynb` | Executed analysis and interpretation |
 | `reports/results/results.json` | Numerical results, configuration, and run provenance |
 | `reports/results/assignment_requirement_audit.csv` | Status against each assignment step |
@@ -33,9 +33,9 @@ GBM is a content proxy, not a true product-content model. Behavioural segments a
 summaries do not establish personas, browsing sessions, or customer satisfaction.
 
 The assignment's live experiment, qualitative fieldwork, true content-based model, online
-business metrics, and demographic fairness assessment remain outstanding. Appendix A
-provides instruments; no responses or outcomes are fabricated. The separate grading rubric
-was not supplied.
+business metrics, and demographic fairness assessment remain outstanding. Optional research
+instrument templates remain in `scripts/report_appendix.py`; they are not included in the report.
+No responses or outcomes are fabricated. The separate grading rubric was not supplied.
 
 ## Reproduce
 
